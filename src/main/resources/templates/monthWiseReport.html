@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="ISO-8859-1">
+    <title th:text="'Sales for Month: '+${#temporals.format(reportDate, 'MMM yyyy')}"></title>
+
+</head>
+<body>
+    <div th:replace="~{fragments/header :: header}">...</div>
+        <div class="container-lg my-5">
+
+            <div class="row mb-3">
+                <div class="col-md-2 fw-bold">Select Date:</div>
+                <div class="col-md-4">
+                    <input type="text" id="datepicker" name="datepicker" class="form-control"/>
+                </div>
+                <div class="col-md-4">
+                    <button class="btn btn-primary" id="fetchReportBtn" onclick="getReport()">Get Report</button>
+                </div>
+            </div>
+
+            <hr/>
+            <div class="row">
+                <div class="col-lg-7">
+                    <span th:text="${reportDate}" id="reportDate" style="color:blue" hidden="hidden"></span>
+                    <h3 class="my-3">Sales for Month: <span th:text="${#temporals.format(reportDate, 'MMM yyyy')}" style="color:blue"></span></h3>
+                    <!--            <h3 th:if="${monthWiseReport}" class="mt-5">This Month Sales</h3>-->
+                    <table class="table table-striped table-responsive-md" id="monthlyReportListTable" style="width:98%"
+                           th:if="${monthWiseReport}">
+                        <thead>
+                        <tr>
+                            <th>Id</th>
+                            <th>System Name</th>
+                            <th>UPI Amount</th>
+                            <th>Cash Amount</th>
+                            <th>Total Amount</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="report:${monthWiseReport}">
+                            <td th:text="${report.systemId}"></td>
+                            <td th:text="${report.systemName}"></td>
+                            <td th:text="${report.upiAmount}"></td>
+                            <td th:text="${report.cashAmount}"></td>
+                            <td th:text="${report.TotalAmount}"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="col-lg-5">
+                    <h3 class="my-3">System Wise Monthly Sales Chart</h3>
+                    <div class="card">
+                        <div class="card-body">
+                            <p hidden="hidden" id="systemWiseMonthlySalesReportJsonStr" th:text="${systemWiseMonthlySalesReportJsonStr}"></p>
+                            <canvas id="systemWiseMonthlySalesReportChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            <hr/>
+            <div class="row" style="width: 90%;margin: auto;">
+                <h3 class="mt-5">Date Wise Monthly Sales Report Chart</h3>
+                <div class="card">
+                    <div class="card-body">
+                        
+                        <p hidden="hidden" id="dateWiseMonthlySalesReportJsonStr" th:text="${dateWiseMonthlySalesReportJsonStr}"></p>
+                        <canvas id="dateWiseMonthlySalesReportChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <h3 class="mt-5" th:if="${dateWiseMonthlySalesReport}">Date Wise Monthly Sales Report</h3>
+            <table class="table table-striped table-responsive-md" id="dateWiseMonthlySalesReportTable" style="width:98%"
+                   th:if="${dateWiseMonthlySalesReport}">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>UPI Amount</th>
+                        <th>Cash Amount</th>
+                        <th>Total Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="report:${dateWiseMonthlySalesReport}">
+                        <td>
+                            <a class="btn btn-link" th:text="${#temporals.format(report.reportDate, 'dd-MMM-yyyy')}" th:href="@{/dateWiseReport?reportDate={reportDate}(reportDate=${report.reportDate})}"></a>
+                        </td>
+                        <td th:text="${report.upiAmount}"></td>
+                        <td th:text="${report.cashAmount}"></td>
+                        <td th:text="${report.TotalAmount}"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </body>
+</html>
+<script>
+
+    var reportDate = $('#reportDate').text();
+    $( function() {
+        $( "#datepicker" ).datepicker({
+            dateFormat: "yy-mm-dd",
+            maxDate: 0
+        }).datepicker("setDate", reportDate);
+      } );
+
+    function getReport(){
+        var selectedDate = $('#datepicker').val();
+        console.log('selectedDate :: '+selectedDate);
+        if(selectedDate){
+            window.location.href = '/monthWiseReport?reportDate='+selectedDate;
+        }else{
+            alert('Please select a date');
+        }
+    }
+
+    $('#monthlyReportListTable tr').last().css('font-weight', 'bold');
+    $('#monthlyReportListTable tr').last().find('td').first().html("");
+
+    new DataTable( '#dateWiseMonthlySalesReportTable', {
+        layout: {
+            topStart: {
+                buttons: ['copy', 'csv', 'excel', 'pdf', 'print']
+            }
+        }
+    });
+
+    const ctx = document.getElementById('dateWiseMonthlySalesReportChart');
+    const ctx1 = document.getElementById('systemWiseMonthlySalesReportChart');
+
+    var dataPoints = [];
+    var labels = [];
+    var dataPoints1 = [];
+    var labels1 = [];
+
+    var reportData = JSON.parse($('#dateWiseMonthlySalesReportJsonStr').html());
+    var reportData1 = JSON.parse($('#systemWiseMonthlySalesReportJsonStr').html());
+    console.log(reportData);
+    console.log(reportData1);
+
+    for (var i = 0; i < reportData.length; i++) {
+        labels.push(reportData[i].reportDate);
+        dataPoints.push(reportData[i].totalAmount);
+    }
+    for (var i = 0; i < reportData1.length-1; i++) {
+        labels1.push(reportData1[i].systemName);
+        dataPoints1.push(reportData1[i].totalAmount);
+    }
+    console.log(labels1);
+    console.log(dataPoints1);
+
+    new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'Daily Sales',
+        data: dataPoints,
+        backgroundColor: [
+          'rgba(255, 99, 132, 0.2)',
+          'rgba(255, 159, 64, 0.2)',
+          'rgba(255, 205, 86, 0.2)',
+          'rgba(75, 192, 192, 0.2)',
+          'rgba(54, 162, 235, 0.2)',
+          'rgba(153, 102, 255, 0.2)',
+          'rgba(201, 203, 207, 0.2)'
+        ],
+        borderColor: [
+          'rgb(255, 99, 132)',
+          'rgb(255, 159, 64)',
+          'rgb(255, 205, 86)',
+          'rgb(75, 192, 192)',
+          'rgb(54, 162, 235)',
+          'rgb(153, 102, 255)',
+          'rgb(201, 203, 207)'
+        ],
+        borderWidth: 1
+      }]
+    },
+    options: {
+      scales: {
+          xAxes: [{
+            type: 'time'
+            }],
+        y: {
+          beginAtZero: false
+        }
+      }
+    }
+    });
+    new Chart(ctx1, {
+    type: 'bar',
+    data: {
+      labels: labels1,
+      datasets: [{
+        label: 'Sales Amount',
+        data: dataPoints1,
+        backgroundColor: [
+          'rgba(255, 99, 132, 0.2)',
+          'rgba(255, 159, 64, 0.2)',
+          'rgba(255, 205, 86, 0.2)',
+          'rgba(75, 192, 192, 0.2)',
+          'rgba(54, 162, 235, 0.2)',
+          'rgba(153, 102, 255, 0.2)',
+          'rgba(201, 203, 207, 0.2)'
+        ],
+        borderColor: [
+          'rgb(255, 99, 132)',
+          'rgb(255, 159, 64)',
+          'rgb(255, 205, 86)',
+          'rgb(75, 192, 192)',
+          'rgb(54, 162, 235)',
+          'rgb(153, 102, 255)',
+          'rgb(201, 203, 207)'
+        ],
+        borderWidth: 1
+      }]
+    },
+    options: {
+      scales: {
+        y: {
+          beginAtZero: false
+        }
+      }
+    }
+    });
+</script>

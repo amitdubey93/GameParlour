@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="ISO-8859-1">
+    <title th:text="'Sales for Date: '+${#temporals.format(reportDate, 'dd MMM yyyy')}"></title>
+
+</head>
+
+<body>
+    <div th:replace="~{fragments/header :: header}">...</div>
+    <div class="container-lg my-5">
+        <div class="row mb-3">
+            <div class="col-md-2 fw-bold">Select Date:</div>
+            <div class="col-md-4">
+                <input type="text" id="datepicker" name="datepicker" class="form-control" />
+            </div>
+            <div class="col-md-4">
+                <button class="btn btn-primary" id="fetchReportBtn" onclick="getReport()">Get Report</button>
+            </div>
+        </div>
+        <hr />
+
+        <div class="row">
+            <div class="col-lg-7">
+                <span th:text="${reportDate}" id="reportDate" style="color:blue" hidden="hidden"></span>
+                <h3 class="my-3">Sales for Date: <span th:text="${#temporals.format(reportDate, 'dd MMM yyyy')}"
+                        style="color:blue"></span></h3>
+                <table class="table table-striped table-responsive-md" id="dailyReportListTable" style="width:98%"
+                    th:if="${dateWiseReport}">
+                    <thead>
+                        <tr>
+                            <th>Id</th>
+                            <th>System Name</th>
+                            <th>UPI Amount</th>
+                            <th>Cash Amount</th>
+                            <th>Total Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="report:${dateWiseReport}">
+                            <td th:text="${report.systemId}"></td>
+                            <td th:text="${report.systemName}"></td>
+                            <td th:text="${report.upiAmount}"></td>
+                            <td th:text="${report.cashAmount}"></td>
+                            <td th:text="${report.TotalAmount}"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="col-lg-5">
+                <h3 class="my-3">System Wise Daily Sales Chart</h3>
+                <div class="card">
+                    <div class="card-body">
+                        <p hidden="hidden" id="systemWiseDailySalesReportJsonStr"
+                            th:text="${systemWiseDailySalesReportJsonStr}"></p>
+                        <canvas id="systemWiseDailySalesReportChart"></canvas>
+                    </div>
+                </div>
+            
+            </div>
+        </div>
+
+        <h3 th:if="${dateWiseGameSessions}" class="mt-5">Sessions</h3>
+        <table class="table table-striped table-responsive-md" id="dateWiseGameSessionsTable"
+            th:if="${dateWiseGameSessions}">
+            <thead>
+                <tr>
+                    <th>Id</th>
+                    <th>SystemName</th>
+                    <th>Date</th>
+                    <th>StartTime</th>
+                    <th>EndTime</th>
+                    <th>Duration</th>
+                    <th>Customer</th>
+                    <th>Payment</th>
+                    <th>CoinsUsed</th>
+                    <th>Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="session1:${dateWiseGameSessions}">
+                    <td th:text="${session1.id}"></td>
+                    <td th:text="${session1.gameSystemName}"></td>
+                    <td th:text="${#temporals.format(session1.startTime, 'dd-MMM-yyyy')}"></td>
+                    <td th:text="${#temporals.format(session1.startTime, 'h:mm a')}"></td>
+                    <td th:text="${#temporals.format(session1.endTime, 'h:mm a')}"></td>
+                    <td th:text="${session1.duration}"></td>
+                    <td th:text="${session1.customerName}"></td>
+                    <td th:text="${session1.paymentType}"></td>
+                    <td th:text="${session1.coinsUsed}"></td>
+                    <td
+                        th:text="'&#8377; ' + ${#numbers.formatDecimal(session1.totalAmount == null ? 0 : session1.totalAmount, 1 , 2)}">
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+    </div>
+</body>
+
+</html>
+<script>
+
+    var reportDate = $('#reportDate').text();
+    $(function () {
+        $("#datepicker").datepicker({
+            dateFormat: "yy-mm-dd",
+            maxDate: 0
+        }).datepicker("setDate", reportDate);
+    });
+
+    function getReport() {
+        var selectedDate = $('#datepicker').val();
+        console.log('selectedDate :: ' + selectedDate);
+        if (selectedDate) {
+            window.location.href = '/dateWiseReport?reportDate=' + selectedDate;
+        } else {
+            alert('Please select a date');
+        }
+    }
+
+    $('#dailyReportListTable tr').last().css('font-weight', 'bold');
+    $('#dailyReportListTable tr').last().find('td').first().html("");
+
+    new DataTable('#dateWiseGameSessionsTable', {
+        order: [ [0, 'desc'] ],
+        scrollX: true,
+        layout: {
+            topStart: {
+                buttons: ['copy', 'csv', 'excel', 'pdf', 'print']
+            }
+        }
+    });
+
+    const ctx = document.getElementById('systemWiseDailySalesReportChart');
+
+    var dataPoints = [];
+    var labels = [];
+
+    var reportData = JSON.parse($('#systemWiseDailySalesReportJsonStr').html());
+    console.log(reportData);
+
+    for (var i = 0; i < reportData.length - 1; i++) {
+        labels.push(reportData[i].systemName);
+        dataPoints.push(reportData[i].totalAmount);
+    }
+
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Daily Sales',
+                data: dataPoints,
+                backgroundColor: [
+                    'rgba(255, 99, 132, 0.2)',
+                    'rgba(255, 159, 64, 0.2)',
+                    'rgba(255, 205, 86, 0.2)',
+                    'rgba(75, 192, 192, 0.2)',
+                    'rgba(54, 162, 235, 0.2)',
+                    'rgba(153, 102, 255, 0.2)',
+                    'rgba(201, 203, 207, 0.2)'
+                ],
+                borderColor: [
+                    'rgb(255, 99, 132)',
+                    'rgb(255, 159, 64)',
+                    'rgb(255, 205, 86)',
+                    'rgb(75, 192, 192)',
+                    'rgb(54, 162, 235)',
+                    'rgb(153, 102, 255)',
+                    'rgb(201, 203, 207)'
+                ],
+                borderWidth: 1
+            }]
+        }
+    });
+</script>

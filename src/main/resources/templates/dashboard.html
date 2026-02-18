@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="ISO-8859-1">
+  <title>Dashboard</title>
+</head>
+
+<body>
+
+  <div th:replace="~{fragments/header :: header}">...</div>
+  <div class="container-lg my-2">
+    <span class="form-control" id="dailySalesAmountsJsonStr" th:text="${dailySalesAmountsJsonStr}"
+      hidden="hidden"></span>
+    <span class="form-control" id="monthlySalesAmountsJsonStr" th:text="${monthlySalesAmountsJsonStr}"
+      hidden="hidden"></span>
+
+    <div class="row my-3">
+      <div class="row mb-5" style="width:80%;margin:auto">
+        <h3 class="my-3">Daily Sales (Last 30 Days)</h3>
+        <canvas id="chartContainer1"></canvas>
+      </div>
+      <hr>
+      <div class="row" style="width:80%;margin:auto">
+        <h3 class="my-3">Monthly Sales (Last 12 Months)</h3>
+        <canvas id="chartContainer2"></canvas>
+      </div>
+    </div>
+  </div>
+</body>
+
+</html>
+<style>
+
+</style>
+<script>
+  window.onload = function () {
+    const ctx = document.getElementById('chartContainer1');
+    const ctx1 = document.getElementById('chartContainer2');
+
+    var dataPoints = [];
+    var labels = [];
+    var dataPoints1 = [];
+    var labels1 = [];
+
+    var reportData = JSON.parse($('#dailySalesAmountsJsonStr').html());
+    var reportData1 = JSON.parse($('#monthlySalesAmountsJsonStr').html());
+    console.log(reportData);
+    console.log(reportData1);
+
+    for (var i = 0; i < reportData.length; i++) {
+      labels.push(reportData[i].salesDate);
+      dataPoints.push(reportData[i].salesAmount);
+    }
+    for (var i = 0; i < reportData1.length; i++) {
+      labels1.push(reportData1[i].salesDate);
+      dataPoints1.push(reportData1[i].salesAmount);
+    }
+    console.log(labels)
+    console.log(labels1);
+    console.log(dataPoints);
+    console.log(dataPoints1);
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: 'Daily Sales',
+          data: dataPoints,
+          backgroundColor: [
+            'rgba(255, 99, 132, 0.2)',
+            'rgba(255, 159, 64, 0.2)',
+            'rgba(255, 205, 86, 0.2)',
+            'rgba(75, 192, 192, 0.2)',
+            'rgba(54, 162, 235, 0.2)',
+            'rgba(153, 102, 255, 0.2)',
+            'rgba(201, 203, 207, 0.2)'
+          ],
+          borderColor: [
+            'rgb(255, 99, 132)',
+            'rgb(255, 159, 64)',
+            'rgb(255, 205, 86)',
+            'rgb(75, 192, 192)',
+            'rgb(54, 162, 235)',
+            'rgb(153, 102, 255)',
+            'rgb(201, 203, 207)'
+          ],
+          borderWidth: 1
+        }]
+      },
+      options: {
+        scales: {
+          xAxes: [{
+            type: 'time'
+          }],
+          y: {
+            beginAtZero: false
+          }
+        }
+      }
+    });
+
+    new Chart(ctx1, {
+      type: 'bar',
+      data: {
+        labels: labels1,
+        datasets: [{
+          label: 'Monthly Sales',
+          data: dataPoints1,
+          backgroundColor: [
+            'rgba(255, 99, 132, 0.2)',
+            'rgba(255, 159, 64, 0.2)',
+            'rgba(255, 205, 86, 0.2)',
+            'rgba(75, 192, 192, 0.2)',
+            'rgba(54, 162, 235, 0.2)',
+            'rgba(153, 102, 255, 0.2)',
+            'rgba(201, 203, 207, 0.2)'
+          ],
+          borderColor: [
+            'rgb(255, 99, 132)',
+            'rgb(255, 159, 64)',
+            'rgb(255, 205, 86)',
+            'rgb(75, 192, 192)',
+            'rgb(54, 162, 235)',
+            'rgb(153, 102, 255)',
+            'rgb(201, 203, 207)'
+          ],
+          borderWidth: 1
+        }]
+      },
+      options: {
+        scales: {
+          xAxes: [{
+            type: 'time'
+          }],
+          y: {
+            beginAtZero: false
+          }
+        }
+      }
+    });
+  }
+</script>

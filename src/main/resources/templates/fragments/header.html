@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+    xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Game Parlour</title>
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-lg navbar-light bg-light mb-3" th:fragment="header">
+
+        <!--    <link rel="stylesheet" th:href="@{/scripts/bootstrap.css}" />-->
+        <!--    <link rel="stylesheet" th:href="@{/scripts/bootstrap5.css}" />-->
+
+        <!--    <script th:src="@{/scripts/jquery-3.7.1.js}"></script>-->
+        <!--    <script th:src="@{/scripts/bootstrap.min.js}" ></script>-->
+        <!--    <script th:src="@{/scripts/popper.min.js}"></script>-->
+        <!--    <script th:src="@{/scripts/bootstrap5.bundle.min.js}"></script>-->
+
+        <!--    <link rel="stylesheet" th:href="@{/scripts/dataTables.dataTables.css}"/>-->
+        <!--    <script th:src="@{/scripts/dataTables.js}"></script>-->
+
+        <!--    <script th:src="@{/scripts/dataTables.buttons.js}"></script>-->
+        <!--    <script th:src="@{/scripts/buttons.dataTables.js}"></script>-->
+        <!--    <script th:src="@{/scripts/jszip.min.js}"></script>-->
+        <!--    <script th:src="@{/scripts/pdfmake.min.js}"></script>-->
+        <!--    <script th:src="@{/scripts/vfs_fonts.js}"></script>-->
+        <!--    <script th:src="@{/scripts/buttons.html5.min.js}"></script>-->
+        <!--    <script th:src="@{/scripts/buttons.print.min.js}"></script>-->
+        <!--    <script th:src="@{/scripts/jquery.canvasjs.min.js}"></script>-->
+
+        <!--    <link rel="stylesheet" th:href="@{/scripts/jquery-ui.css}"/>-->
+        <!--    <script th:src="@{/scripts/jquery-ui.js}"></script>-->
+
+
+
+        <script src="https://code.jquery.com/jquery-3.7.1.js"
+            integrity="sha256-eKhayi8LEQwp4NKxN+CfCh+3qOVUtJn3QNZ0TciWLP4=" crossorigin="anonymous"></script>
+
+        <link rel="stylesheet" href="https://code.jquery.com/ui/1.14.1/themes/base/jquery-ui.css">
+        <script src="https://code.jquery.com/ui/1.14.1/jquery-ui.js"></script>
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet"
+            integrity="sha384-1BmE4kWBq78iYhFldvKuhfTAU6auU8tT94WrHftjDbrCEXSU1oBoqyl2QvZ6jIW3"
+            crossorigin="anonymous" />
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-ka7Sk0Gln4gmtz2MlQnikT1wXgYsOg+OMhuP+IlRH9sENBO0LRn5q+8nbTov4+1p"
+            crossorigin="anonymous"></script>
+
+        <link href="https://cdn.datatables.net/2.3.4/css/dataTables.dataTables.min.css" rel="stylesheet">
+        <script src="https://cdn.datatables.net/2.3.4/js/dataTables.min.js"></script>
+
+
+        <script src="https://cdn.datatables.net/buttons/3.2.5/js/dataTables.buttons.js"></script>
+        <script src="https://cdn.datatables.net/buttons/3.2.5/js/buttons.dataTables.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+        <script src="https://cdn.datatables.net/buttons/3.2.5/js/buttons.html5.min.js"></script>
+        <script src="https://cdn.datatables.net/buttons/3.2.5/js/buttons.print.min.js"></script>
+        <!--    <script src="https://cdn.canvasjs.com/canvasjs.min.js"> </script>-->
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+
+
+
+        <div class="container-xxl">
+            <a class="navbar-brand" href="#">GameParlour</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false"
+                aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/entry}">Entry</a>
+                    </li>
+                    <li sec:authorize="hasRole('ROLE_ADMIN')" class="nav-item">
+                        <a class="nav-link" th:href="@{/dashboard}">DashBoard</a>
+                    </li>
+                    <li sec:authorize="hasRole('ROLE_ADMIN')" class="nav-item">
+                        <a class="nav-link" th:href="@{/dateWiseReport}">Daily Report</a>
+                    </li>
+                    <li sec:authorize="hasRole('ROLE_ADMIN')" class="nav-item">
+                        <a class="nav-link" th:href="@{/monthWiseReport}">Monthly Report</a>
+                    </li>
+                    <li sec:authorize="hasRole('ROLE_ADMIN')" class="nav-item">
+                        <a class="nav-link" th:href="@{/systems}">Systems</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/logout}">Logout</a>
+                    </li>
+                </ul>
+                <span class="d-flex">
+                    Welcome &nbsp;<span th:text="${#authentication.name}" style="font-weight:bold"></span>
+                </span>
+            </div>
+        </div>
+
+        <script>
+            $(document).ready(function () {
+                console.log("ready!");
+                currLoc = $(location).attr('href');
+                //console.log('curr uri :: '+currLoc);
+                //var str2 = "/freePlay";
+                //$('#navbarSupportedContent li').siblings().removeClass('active font-weight-bold');
+                $('#navbarSupportedContent li').each(function () {
+                    var href = $(this).find('a').attr('href');
+                    //console.log('href:  '+href);
+                    if (currLoc.indexOf(href) != -1) {
+                        //console.log(href + " found");
+                        // $(this).find('a').addClass('active font-weight-bold')
+                        $(this).find('a').addClass('active fw-bold');
+                    }
+                })
+            });
+        </script>
+        <style>
+            /* Style 2: Gradient */
+            .table thead {
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+                color: white !important;
+                --bs-table-color: white !important;
+                --bs-table-bg: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+                --bs-table-border-color: transparent !important;
+            }
+
+            .table thead th {
+                padding: 10x !important;
+                font-weight: 600 !important;
+                letter-spacing: 0.5px !important;
+            }
+
+            ul.ui-autocomplete {
+                z-index: 1100;
+            }
+
+            /* Increase font size for screens smaller than 768px (common mobile breakpoint) */
+            @media (max-width: 1000px) {
+                body {
+                    font-size: 1.1rem !important;
+                    /* Increase base font size for mobile */
+                }
+
+            }
+        </style>
+
+    </nav>
+
+</body>
+
+</html>
